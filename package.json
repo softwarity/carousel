@@ -1,6 +1,6 @@
 {
   "name": "@softwarity/carousel",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "author": "Softwarity",
   "license": "Apache-2.0",
   "description": "Material Design 3 carousel for Angular: multi-browse, hero, uncontained, multi-aspect ratio and full-screen layouts, with items that resize, mask and snap as they scroll.",

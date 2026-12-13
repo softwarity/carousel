@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+---
+
+## 1.0.0
+
 ### Features
 
 - **Material Design 3 carousel**: the six M3 layouts — multi-browse, uncontained, uncontained multi-aspect ratio, hero, center-aligned hero and full-screen.
