@@ -106,15 +106,15 @@ html {
 &#125;</textarea>
     <code-binding key="shapeOn" type="comment" [value]="shapeEnabled()" (change)="shapeEnabled.set($any($event).detail)"></code-binding>
     <code-binding key="shape" type="number" min="0" max="40" step="2" [value]="shape()" (change)="shape.set($any($event).detail)" [disabled]="!shapeEnabled()"></code-binding>
-    @for (entry of [
-      ['containerColor', tokens.containerColor],
-      ['focusIndicator', tokens.focusIndicator],
-      ['outlineColor', tokens.outlineColor]
-    ]; track $index) {
-      <code-binding [attr.key]="entry[0] + 'On'" type="comment" [value]="$any(entry[1]).enabled()" (change)="$any(entry[1]).enabled.set($any($event).detail)"></code-binding>
-      <code-binding [attr.key]="entry[0] + 'Light'" type="color" [value]="$any(entry[1]).light()" (change)="$any(entry[1]).light.set($any($event).detail)" [disabled]="!$any(entry[1]).enabled()"></code-binding>
-      <code-binding [attr.key]="entry[0] + 'Dark'" type="color" [value]="$any(entry[1]).dark()" (change)="$any(entry[1]).dark.set($any($event).detail)" [disabled]="!$any(entry[1]).enabled()"></code-binding>
-    }
+    <code-binding key="containerColorOn" type="comment" [value]="tokens.containerColor.enabled()" (change)="tokens.containerColor.enabled.set($any($event).detail)"></code-binding>
+    <code-binding key="containerColorLight" type="color" [value]="tokens.containerColor.light()" (change)="tokens.containerColor.light.set($any($event).detail)" [disabled]="!tokens.containerColor.enabled()"></code-binding>
+    <code-binding key="containerColorDark" type="color" [value]="tokens.containerColor.dark()" (change)="tokens.containerColor.dark.set($any($event).detail)" [disabled]="!tokens.containerColor.enabled()"></code-binding>
+    <code-binding key="focusIndicatorOn" type="comment" [value]="tokens.focusIndicator.enabled()" (change)="tokens.focusIndicator.enabled.set($any($event).detail)"></code-binding>
+    <code-binding key="focusIndicatorLight" type="color" [value]="tokens.focusIndicator.light()" (change)="tokens.focusIndicator.light.set($any($event).detail)" [disabled]="!tokens.focusIndicator.enabled()"></code-binding>
+    <code-binding key="focusIndicatorDark" type="color" [value]="tokens.focusIndicator.dark()" (change)="tokens.focusIndicator.dark.set($any($event).detail)" [disabled]="!tokens.focusIndicator.enabled()"></code-binding>
+    <code-binding key="outlineColorOn" type="comment" [value]="tokens.outlineColor.enabled()" (change)="tokens.outlineColor.enabled.set($any($event).detail)"></code-binding>
+    <code-binding key="outlineColorLight" type="color" [value]="tokens.outlineColor.light()" (change)="tokens.outlineColor.light.set($any($event).detail)" [disabled]="!tokens.outlineColor.enabled()"></code-binding>
+    <code-binding key="outlineColorDark" type="color" [value]="tokens.outlineColor.dark()" (change)="tokens.outlineColor.dark.set($any($event).detail)" [disabled]="!tokens.outlineColor.enabled()"></code-binding>
   </interactive-code>
 
   <!-- The six layouts side by side -->
