@@ -96,8 +96,7 @@ const TABBABLE = 'a[href], area[href], button:not([disabled]), input:not([disabl
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"
       (pointerup)="onPointerUp($event)"
-      (pointercancel)="onPointerUp($event)"
-      (click)="onClickCapture($event)">
+      (pointercancel)="onPointerUp($event)">
       <div class="carousel-track"
         [style.inline-size.px]="trackSize()"
         [style.padding-inline-start.px]="layout() === 'multi-aspect' ? contentPadding() : null"
@@ -363,6 +362,10 @@ export class Carousel implements CarouselParent {
       const measure = () => this.viewportSize.set(this.vertical() ? viewport.clientHeight : viewport.clientWidth);
       measure();
       this.onScroll();
+      // Capture phase: decides before the item's own (click) whether that click happens.
+      const onClick = (event: MouseEvent) => this.onClickCapture(event);
+      viewport.addEventListener('click', onClick, true);
+      this.destroyRef.onDestroy(() => viewport.removeEventListener('click', onClick, true));
       if (typeof ResizeObserver === 'function') {
         const observer = new ResizeObserver(() => measure());
         observer.observe(viewport);
@@ -578,12 +581,21 @@ export class Carousel implements CarouselParent {
     this.scrollToItem(index);
   }
 
-  /** A drag does not click the item it started on. */
-  protected onClickCapture(event: MouseEvent): void {
+  /**
+   * A drag does not click the item it started on. A click without a drag brings a medium or
+   * small item into the focal range, and still clicks it.
+   */
+  private onClickCapture(event: MouseEvent): void {
     if (this.suppressClick) {
       this.suppressClick = false;
       event.stopPropagation();
       event.preventDefault();
+      return;
+    }
+    const element = (event.target as Element | null)?.closest('carousel-item');
+    const index = this.items().findIndex(item => item.elementRef.nativeElement === element);
+    if (index >= 0 && !this.items()[index].disabled() && this.layouts()[index]?.sizeClass !== 'large') {
+      this.scrollToItem(index);
     }
   }
 

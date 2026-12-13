@@ -134,6 +134,29 @@ describe('Carousel', () => {
     expect(scroll).toHaveBeenCalledWith(5);
   });
 
+  it('brings a medium or small item into view when clicked, not a large one', async () => {
+    const { fixture, items } = await setup();
+    const instance = fixture.debugElement.query(By.directive(Carousel)).componentInstance as Carousel;
+    const scroll = vi.spyOn(instance, 'scrollToItem');
+    items[0].click();
+    expect(scroll).not.toHaveBeenCalled();
+    items[1].click();
+    expect(scroll).toHaveBeenCalledWith(1);
+    expect(fixture.componentInstance.clicked).toBe('B');
+  });
+
+  it('does not click the item a drag started on', async () => {
+    const { fixture, carousel, items } = await setup();
+    const viewport = carousel.querySelector<HTMLElement>('.carousel-viewport')!;
+    const pointer = (type: string, clientX: number) =>
+      viewport.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse', button: 0, pointerId: 1, clientX }));
+    pointer('pointerdown', 200);
+    pointer('pointermove', 150);
+    pointer('pointerup', 150);
+    items[1].click();
+    expect(fixture.componentInstance.clicked).toBe('');
+  });
+
   it('reports the active item', async () => {
     const { fixture } = await setup();
     expect(fixture.componentInstance.active).toBe(0);
