@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Carousel } from './carousel';
 import { CarouselItem } from './carousel-item';
 import { CarouselIntl } from './carousel-intl';
@@ -117,6 +118,20 @@ describe('Carousel', () => {
     expect(fixture.componentInstance.clicked).toBe('D');
     items[4].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
     expect(fixture.componentInstance.clicked).toBe('E');
+  });
+
+  it('scrolls to an item focused from the keyboard, not to one pressed', async () => {
+    const { fixture, carousel, items } = await setup();
+    const instance = fixture.debugElement.query(By.directive(Carousel)).componentInstance as Carousel;
+    const scroll = vi.spyOn(instance, 'scrollToItem');
+    const viewport = carousel.querySelector<HTMLElement>('.carousel-viewport')!;
+    // A press: pointerdown, then the browser focuses the item in the same task.
+    viewport.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', button: 0 }));
+    items[4].focus();
+    expect(scroll).not.toHaveBeenCalled();
+    await new Promise(resolve => setTimeout(resolve));
+    items[5].focus();
+    expect(scroll).toHaveBeenCalledWith(5);
   });
 
   it('reports the active item', async () => {

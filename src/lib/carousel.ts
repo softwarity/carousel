@@ -354,6 +354,8 @@ export class Carousel implements CarouselParent {
     velocity: number;
   } | null = null;
   private suppressClick = false;
+  /** A press is under way: the focus it gives an item must not scroll the carousel. */
+  private pressing = false;
 
   constructor() {
     afterNextRender(() => {
@@ -491,6 +493,9 @@ export class Carousel implements CarouselParent {
   // ------------------------------------------------------------------ mouse drag
 
   protected onPointerDown(event: PointerEvent): void {
+    // The browser focuses the pressed item in this same task; the flag outlives that focus only.
+    this.pressing = true;
+    setTimeout(() => (this.pressing = false));
     if (event.pointerType !== 'mouse' || event.button !== 0) {
       return;
     }
@@ -598,9 +603,10 @@ export class Carousel implements CarouselParent {
 
   // ------------------------------------------------------------------ keyboard
 
+  /** An item focused from the keyboard scrolls into the focal range; one pressed stays where it is. */
   protected onFocusIn(event: FocusEvent): void {
     const index = this.indexOf(event.target);
-    if (index >= 0 && index !== this.activeIndex()) {
+    if (index >= 0 && index !== this.activeIndex() && !this.pressing) {
       this.scrollToItem(index);
     }
   }
