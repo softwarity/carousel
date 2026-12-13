@@ -1,0 +1,101 @@
+// Styles of <carousel>; not encapsulated, every class is prefixed with `carousel`.
+
+.carousel {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  height: 220px;
+}
+
+.carousel-viewport {
+  box-sizing: border-box;
+  height: 100%;
+  // Inside the scrolling box, so the focus indicator of the items is not cut off.
+  padding-block: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.carousel-snapping {
+  scroll-snap-type: x mandatory;
+}
+
+.carousel-dragging {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+
+  .carousel-item {
+    cursor: grabbing;
+  }
+}
+
+.carousel-track {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+// Scroll positions where items rest, in the keyline layouts.
+.carousel-snap-point {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+
+  &.carousel-snap-stop {
+    scroll-snap-stop: always;
+  }
+}
+
+// Uncontained items of various widths: only a leading padding.
+.carousel-multi-aspect {
+  .carousel-viewport {
+    scroll-padding-inline-start: 16px;
+  }
+
+  .carousel-item {
+    aspect-ratio: 1;
+  }
+
+  .carousel-snapping .carousel-item {
+    scroll-snap-align: start;
+  }
+}
+
+// One edge-to-edge item at a time, scrolling vertically.
+.carousel-full-screen {
+  height: 100%;
+
+  .carousel-viewport {
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-x: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .carousel-snapping {
+    scroll-snap-type: y mandatory;
+  }
+
+  .carousel-track {
+    flex-direction: column;
+  }
+
+  .carousel-item {
+    --_ci-shape: var(--carousel-item-container-shape, 0px);
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}

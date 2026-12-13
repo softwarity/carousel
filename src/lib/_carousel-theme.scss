@@ -1,0 +1,44 @@
+@use 'sass:map';
+
+/// Tokens of @softwarity/carousel, named after the M3 `md.comp.carousel-item.*` tokens. Each one
+/// defaults to the Material 3 system token in the comment, so a `mat.theme()` is enough; override
+/// only what should differ.
+$tokens: (
+  item-container-color: null,                  // surface
+  item-container-shape: null,                  // corner-extra-large (28px); 0 in full-screen
+  item-pressed-container-shape: null,          // corner-large-increased (20px)
+  item-hover-container-elevation-shadow: null, // level1
+  item-outline-color: null,                    // outline (outlined items)
+  item-outline-width: null,                    // 1px
+  item-state-layer-color: null,                // on-surface
+  item-hover-state-layer-opacity: null,        // 0.08
+  item-focus-state-layer-opacity: null,        // 0.1
+  item-pressed-state-layer-opacity: null,      // 0.1
+  item-focus-indicator-color: null,            // secondary
+  item-focus-indicator-thickness: null,        // 3px
+  item-focus-indicator-offset: null,           // 2px
+  item-disabled-container-opacity: null,       // 0.38
+);
+
+/// Overrides carousel tokens, as `mat.*-overrides()` do for Material components.
+///
+/// @param {Map} $overrides - tokens to change, by name (see `$tokens`).
+///
+/// @example
+///   @use '@softwarity/carousel/carousel-theme' as carousel;
+///
+///   :root {
+///     @include carousel.overrides((
+///       item-container-shape: 16px,
+///     ));
+///   }
+@mixin overrides($overrides: ()) {
+  @each $name, $value in $overrides {
+    @if not map.has-key($tokens, $name) {
+      @error 'carousel: unknown token `#{$name}`. Known tokens: #{map.keys($tokens)}';
+    }
+    @if $value != null {
+      --carousel-#{$name}: #{$value};
+    }
+  }
+}

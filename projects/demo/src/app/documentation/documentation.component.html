@@ -1,0 +1,155 @@
+<section class="documentation">
+  <h2>Documentation</h2>
+
+  <article class="doc-section">
+    <h3>Installation</h3>
+    <interactive-code language="shell">
+      <textarea>npm install @softwarity/carousel</textarea>
+    </interactive-code>
+    <p>Requires Angular and Angular Material 22 or later.</p>
+  </article>
+
+  <article class="doc-section">
+    <h3>Usage</h3>
+    <interactive-code language="typescript">
+      <textarea>import { Carousel, CarouselItem } from '@softwarity/carousel';
+
+@Component({
+  imports: [Carousel, CarouselItem],
+  templateUrl: './app.component.html'
+})
+export class AppComponent {
+  photos = [...];
+&#125;</textarea>
+    </interactive-code>
+    <interactive-code language="html">
+      <textarea><carousel layout="multi-browse" [itemSize]="186" aria-label="Photos">
+  &#64;for (photo of photos; track photo.id) &#123;
+    <carousel-item [aria-label]="photo.title" (click)="open(photo)">
+      <img [src]="photo.url" alt="">
+    </carousel-item>
+  &#125;
+</carousel></textarea>
+    </interactive-code>
+    <p>
+      Give the carousel a height (220px by default; <code>full-screen</code> fills its parent).
+      Images and videos placed directly in an item cover it. Content keeps the item's full size and is masked as the item shrinks: the parallax effect.
+    </p>
+  </article>
+
+  <article class="doc-section">
+    <h3>Choosing a layout</h3>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Layout</th><th>Best for</th><th>Scrolling</th></tr></thead>
+        <tbody>
+          <tr><td><code>multi-browse</code></td><td>Browsing many visual items at once, like photos.</td><td>Snaps</td></tr>
+          <tr><td><code>uncontained</code></td><td>Items of one size flowing past the edge; text-heavy items, text above or below.</td><td>Free</td></tr>
+          <tr><td><code>multi-aspect</code></td><td>Uncontained items of various widths, from 9:16 to 16:9 (<code>aspectRatio</code> on each item).</td><td>Free</td></tr>
+          <tr><td><code>hero</code></td><td>Spotlighting very large items, like a movie or a featured app, one at a time.</td><td>Snaps, one item at a time</td></tr>
+          <tr><td><code>hero</code> + <code>alignment="center"</code></td><td>The same, centered, with a peek on each side.</td><td>Snaps, one item at a time</td></tr>
+          <tr><td><code>full-screen</code></td><td>Vertical feeds of videos or images, immersive experiences; portrait only.</td><td>Snaps, one item at a time</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="doc-section">
+    <h3>API — <code>carousel</code></h3>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>layout</code></td><td><code>'multi-browse' | 'hero' | 'uncontained' | 'multi-aspect' | 'full-screen'</code></td><td><code>'multi-browse'</code></td><td>One of the M3 layouts.</td></tr>
+          <tr><td><code>alignment</code></td><td><code>'start' | 'center'</code></td><td><code>'start'</code></td><td>Centered: the large items in the middle, the smaller ones on both sides.</td></tr>
+          <tr><td><code>itemSize</code></td><td><code>number</code></td><td>186 multi-browse, 240 uncontained, full width hero</td><td>Size of the large items in pixels: preferred size for multi-browse and hero (adjusted to fit the width), exact size for uncontained.</td></tr>
+          <tr><td><code>itemSpacing</code></td><td><code>number</code></td><td>8, 16 full-screen</td><td>Space between items, in pixels.</td></tr>
+          <tr><td><code>contentPadding</code></td><td><code>number</code></td><td>16, 0 full-screen</td><td>Padding before the first item and after the last; items cross it as they scroll.</td></tr>
+          <tr><td><code>snap</code></td><td><code>boolean</code></td><td>off for uncontained layouts</td><td>Snap items into place when the scroll ends. Full-screen always snaps.</td></tr>
+          <tr><td><code>minSmallItemSize</code>, <code>maxSmallItemSize</code></td><td><code>number</code></td><td>40, 56</td><td>Range of the small items.</td></tr>
+          <tr><td><code>aria-label</code>, <code>aria-labelledby</code></td><td><code>string</code></td><td>—</td><td>Name of the carousel.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Output / member</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>(activeIndexChange)</code></td><td><code>number</code></td><td>Index of the first item of the focal range, as the carousel scrolls.</td></tr>
+          <tr><td><code>activeIndex</code></td><td><code>Signal&lt;number&gt;</code></td><td>The same, as a signal.</td></tr>
+          <tr><td><code>scrollToItem(index, behavior?)</code></td><td>method</td><td>Scrolls an item into the focal range.</td></tr>
+          <tr><td><code>next()</code>, <code>previous()</code></td><td>method</td><td>Scrolls one item forward or back.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="doc-section">
+    <h3>API — <code>carousel-item</code></h3>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>aria-label</code></td><td><code>string</code></td><td>—</td><td>Read before the position: <em>Canyon, 2 of 10</em>.</td></tr>
+          <tr><td><code>aspectRatio</code></td><td><code>number | string</code></td><td>1</td><td><code>multi-aspect</code> only: <code>16/9</code>, <code>'9:16'</code>, <code>1</code>…</td></tr>
+          <tr><td><code>outlined</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Adds an outline, for content close to the surface color.</td></tr>
+          <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Dimmed, skipped by the keyboard.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Items take <code>(click)</code>; <kbd>Enter</kbd> and <kbd>Space</kbd> click them too.
+      Text should be brief and adapt to the item's size: the item carries <code>data-size="large|medium|small"</code>
+      and <code>--carousel-item-progress</code> (0 at the smallest size, 1 when large), for example to fade a title out.
+    </p>
+  </article>
+
+  <article class="doc-section">
+    <h3>Accessibility</h3>
+    <p>
+      On a page that scrolls vertically, offer a way to see every item without scrolling sideways (not needed for full-screen):
+      a <em>Show all</em> button below the carousel, or an arrow button next to its header, opening a page with all the items.
+      Keep buttons out of and away from the carousel. With reduced motion, items no longer resize nor move in parallax: all have the large size.
+    </p>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Tab</kbd></td><td>Focuses the first item, then the next ones; the focused item scrolls into view.</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next item (<kbd>↑</kbd> <kbd>↓</kbd> in full-screen).</td></tr>
+          <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Leave the carousel, to the element before or after it.</td></tr>
+          <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First / last item.</td></tr>
+          <tr><td><kbd>Space</kbd> <kbd>Enter</kbd></td><td>Activates the focused item.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="doc-section">
+    <h3>Defaults and texts</h3>
+    <interactive-code language="typescript">
+      <textarea>providers: [
+  provideCarouselOptions({ layout: 'hero', itemSpacing: 12 }),
+  { provide: CarouselIntl, useClass: MyCarouselIntl }, // roleDescription, itemRoleDescription, itemLabel
+]</textarea>
+    </interactive-code>
+  </article>
+
+  <article class="doc-section">
+    <h3>Theme tokens</h3>
+    <p>
+      Named after the M3 <code>md.comp.carousel-item</code> tokens. Each falls back to its Material 3 system token, so <code>mat.theme()</code> is enough.
+      Override some with the SCSS mixin (shown in the playground) or as CSS variables <code>--carousel-&lt;token&gt;</code>.
+    </p>
+    <div class="api-table-wrapper">
+      <table class="api-table">
+        <thead><tr><th>Token</th><th>Default</th></tr></thead>
+        <tbody>
+          @for (t of tokens; track t[0]) {
+            <tr><td><code>{{ t[0] }}</code></td><td>{{ t[1] }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

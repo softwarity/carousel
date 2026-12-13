@@ -1,0 +1,216 @@
+<section class="playground">
+  <h2>Playground</h2>
+
+  <!-- index.html fragment with the color scheme toggle -->
+  <div class="code-header">
+    <span>index.html</span>
+    <button class="color-scheme-toggle" (click)="toggleColorScheme()" [title]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'">
+      <mat-icon>{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+  </div>
+  <interactive-code class="inline-code" language="html">
+    <textarea><body class="${darkModeClass}">...</body></textarea>
+    <code-binding key="darkModeClass" type="readonly" [value]="darkModeClass()"></code-binding>
+  </interactive-code>
+
+  <!-- Template -->
+  <interactive-code language="html">
+    <textarea><carousel
+  layout="${layout}"
+  alignment="${alignment}"
+  [itemSize]="${itemSize}"
+  [itemSpacing]="${itemSpacing}"
+  [snap]="${snap}"
+  aria-label="Photos"
+  (activeIndexChange)="active = $event">
+  &#64;for (photo of photos; track photo.id) &#123;
+    <carousel-item [aria-label]="photo.title" ${outlined} (click)="open(photo)">
+      <img [src]="photo.url" alt="">
+      <span class="photo-label">&#123;&#123; photo.title &#125;&#125;</span>
+    </carousel-item>
+  &#125;
+</carousel></textarea>
+    <code-binding key="layout" type="select" options="multi-browse,hero,uncontained,multi-aspect,full-screen" [value]="layout()" (change)="layout.set($any($event).detail)"></code-binding>
+    <code-binding key="alignment" type="select" carousel options="start,center" [value]="alignment()" (change)="alignment.set($any($event).detail)"></code-binding>
+    <code-binding key="itemSize" type="number" min="80" max="400" step="2" [value]="itemSize()" (change)="itemSize.set($any($event).detail)"></code-binding>
+    <code-binding key="itemSpacing" type="number" min="0" max="32" step="2" [value]="itemSpacing()" (change)="itemSpacing.set($any($event).detail)"></code-binding>
+    <code-binding key="snap" type="boolean" [value]="snap()" (change)="snap.set($any($event).detail)"></code-binding>
+    <code-binding key="outlined" type="attribute" [value]="outlined()" (change)="outlined.set($any($event).detail)"></code-binding>
+  </interactive-code>
+
+  <!-- Live preview -->
+  <div class="preview-wrapper">
+    <div class="preview-frame" [class.preview-phone]="layout() === 'full-screen'">
+      <carousel #carousel="carousel" class="demo-carousel"
+        [layout]="layout()"
+        [alignment]="alignment()"
+        [itemSize]="itemSize()"
+        [itemSpacing]="itemSpacing()"
+        [snap]="snap()"
+        aria-label="Photos"
+        (activeIndexChange)="activeIndex.set($event)">
+        @for (photo of photos; track photo.id) {
+          <carousel-item [aria-label]="photo.title" [outlined]="outlined()" [aspectRatio]="photo.ratio" (click)="open(photo)">
+            <img [src]="url(photo)" alt="">
+            <span class="photo-label">{{ photo.title }}</span>
+          </carousel-item>
+        }
+      </carousel>
+    </div>
+    <!-- Accessibility: a way to see every item without scrolling sideways, below the carousel. -->
+    <div class="preview-actions">
+      <button matButton (click)="showAll.set(!showAll())">{{ showAll() ? 'Hide all' : 'Show all' }}</button>
+      <span class="spacer"></span>
+      <button matIconButton aria-label="Previous" (click)="carousel.previous()"><mat-icon>chevron_left</mat-icon></button>
+      <button matIconButton aria-label="Next" (click)="carousel.next()"><mat-icon>chevron_right</mat-icon></button>
+    </div>
+    @if (showAll()) {
+      <ul class="show-all">
+        @for (photo of photos; track photo.id) {
+          <li><img [src]="url(photo, 400, 300)" alt=""><span>{{ photo.title }}</span></li>
+        }
+      </ul>
+    }
+    <div class="result-display">
+      <span class="label">activeIndex:</span>
+      <code>{{ activeIndex() }}</code>
+      <span class="label">clicked:</span>
+      <code>{{ lastClick() }}</code>
+    </div>
+  </div>
+
+  <!-- Material theme -->
+  <interactive-code language="scss">
+    <textarea>@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((color: mat.$${palette}-palette));
+  color-scheme: light;
+  & body.dark-mode { color-scheme: dark; }
+&#125;</textarea>
+    <code-binding key="palette" type="select" options="red,green,blue,yellow,cyan,magenta,orange,chartreuse,spring-green,azure,violet,rose" [value]="selectedPalette()" (change)="selectedPalette.set($any($event).detail)"></code-binding>
+  </interactive-code>
+
+  <!-- Token overrides -->
+  <interactive-code language="scss">
+    <textarea>/* Theme tokens: each defaults to its Material 3 system token */
+@use '@softwarity/carousel/carousel-theme' as carousel;
+
+:root {
+  @include carousel.overrides((
+    ${shapeOn}item-container-shape: ${shape}px,
+    ${containerColorOn}item-container-color: light-dark(${containerColorLight}, ${containerColorDark}),
+    ${focusIndicatorOn}item-focus-indicator-color: light-dark(${focusIndicatorLight}, ${focusIndicatorDark}),
+    ${outlineColorOn}item-outline-color: light-dark(${outlineColorLight}, ${outlineColorDark}),
+  ));
+&#125;</textarea>
+    <code-binding key="shapeOn" type="comment" [value]="shapeEnabled()" (change)="shapeEnabled.set($any($event).detail)"></code-binding>
+    <code-binding key="shape" type="number" min="0" max="40" step="2" [value]="shape()" (change)="shape.set($any($event).detail)" [disabled]="!shapeEnabled()"></code-binding>
+    @for (entry of [
+      ['containerColor', tokens.containerColor],
+      ['focusIndicator', tokens.focusIndicator],
+      ['outlineColor', tokens.outlineColor]
+    ]; track $index) {
+      <code-binding [attr.key]="entry[0] + 'On'" type="comment" [value]="$any(entry[1]).enabled()" (change)="$any(entry[1]).enabled.set($any($event).detail)"></code-binding>
+      <code-binding [attr.key]="entry[0] + 'Light'" type="color" [value]="$any(entry[1]).light()" (change)="$any(entry[1]).light.set($any($event).detail)" [disabled]="!$any(entry[1]).enabled()"></code-binding>
+      <code-binding [attr.key]="entry[0] + 'Dark'" type="color" [value]="$any(entry[1]).dark()" (change)="$any(entry[1]).dark.set($any($event).detail)" [disabled]="!$any(entry[1]).enabled()"></code-binding>
+    }
+  </interactive-code>
+
+  <!-- The six layouts side by side -->
+  <h3 class="section-heading">The six layouts</h3>
+  <p class="section-intro">
+    The layouts of the M3 spec, each with its recommended settings. Swipe, scroll with a trackpad or <kbd>Shift</kbd> + wheel,
+    drag with the mouse, or <kbd>Tab</kbd> to an item and use the arrows.
+  </p>
+  <div class="layout-gallery">
+    <div class="layout-card">
+      <interactive-code class="layout-card-code" language="html">
+        <textarea><!-- Browse many visual items at once -->
+<carousel layout="multi-browse" [itemSize]="186"></textarea>
+      </interactive-code>
+      <div class="layout-card-preview">
+        <carousel class="demo-carousel" layout="multi-browse" [itemSize]="186" aria-label="Multi-browse">
+          @for (photo of photos; track photo.id) {
+            <carousel-item [aria-label]="photo.title"><img [src]="url(photo)" alt=""><span class="photo-label">{{ photo.title }}</span></carousel-item>
+          }
+        </carousel>
+      </div>
+    </div>
+
+    <div class="layout-card">
+      <interactive-code class="layout-card-code" language="html">
+        <textarea><!-- Items of one size flowing past the edge, room for text -->
+<carousel layout="uncontained" [itemSize]="200"></textarea>
+      </interactive-code>
+      <div class="layout-card-preview">
+        <carousel class="demo-carousel demo-carousel-tall" layout="uncontained" [itemSize]="200" aria-label="Uncontained">
+          @for (photo of photos; track photo.id) {
+            <carousel-item [aria-label]="photo.title"><img [src]="url(photo)" alt=""><span class="photo-label">{{ photo.title }}</span></carousel-item>
+          }
+        </carousel>
+      </div>
+    </div>
+
+    <div class="layout-card">
+      <interactive-code class="layout-card-code" language="html">
+        <textarea><!-- Uncontained items of various widths -->
+<carousel layout="multi-aspect">
+  <carousel-item aspectRatio="16/9">…</carousel-item>
+  <carousel-item aspectRatio="9/16">…</carousel-item>
+</carousel></textarea>
+      </interactive-code>
+      <div class="layout-card-preview">
+        <carousel class="demo-carousel" layout="multi-aspect" aria-label="Multi-aspect ratio">
+          @for (photo of photos; track photo.id) {
+            <carousel-item [aria-label]="photo.title" [aspectRatio]="photo.ratio"><img [src]="url(photo)" alt=""></carousel-item>
+          }
+        </carousel>
+      </div>
+    </div>
+
+    <div class="layout-card">
+      <interactive-code class="layout-card-code" language="html">
+        <textarea><!-- One large item at a time, and a peek at the next -->
+<carousel layout="hero"></textarea>
+      </interactive-code>
+      <div class="layout-card-preview">
+        <carousel class="demo-carousel" layout="hero" aria-label="Hero">
+          @for (photo of photos; track photo.id) {
+            <carousel-item [aria-label]="photo.title"><img [src]="url(photo)" alt=""><span class="photo-label">{{ photo.title }}</span></carousel-item>
+          }
+        </carousel>
+      </div>
+    </div>
+
+    <div class="layout-card">
+      <interactive-code class="layout-card-code" language="html">
+        <textarea><!-- A large item in the middle, a peek on each side -->
+<carousel layout="hero" alignment="center"></textarea>
+      </interactive-code>
+      <div class="layout-card-preview">
+        <carousel class="demo-carousel" layout="hero" alignment="center" aria-label="Center-aligned hero">
+          @for (photo of photos; track photo.id) {
+            <carousel-item [aria-label]="photo.title"><img [src]="url(photo)" alt=""><span class="photo-label">{{ photo.title }}</span></carousel-item>
+          }
+        </carousel>
+      </div>
+    </div>
+
+    <div class="layout-card">
+      <interactive-code class="layout-card-code" language="html">
+        <textarea><!-- One edge-to-edge item, scrolling vertically -->
+<carousel layout="full-screen"></textarea>
+      </interactive-code>
+      <div class="layout-card-preview">
+        <div class="preview-phone">
+          <carousel class="demo-carousel" layout="full-screen" aria-label="Full-screen">
+            @for (photo of photos; track photo.id) {
+              <carousel-item [aria-label]="photo.title"><img [src]="url(photo, 600, 1000)" alt=""><span class="photo-label">{{ photo.title }}</span></carousel-item>
+            }
+          </carousel>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
